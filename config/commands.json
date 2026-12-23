@@ -1,0 +1,7 @@
+﻿{
+  "commands": [
+    { "id": "system-status", "phrases": ["check system status", "system status"], "script": "Get-SystemStatus.ps1" },
+    { "id": "service-health", "phrases": ["check service health", "service health"], "script": "Get-ServiceHealth.ps1" },
+    { "id": "daily-report", "phrases": ["generate daily report", "daily report"], "script": "New-DailyReport.ps1" }
+  ]
+}

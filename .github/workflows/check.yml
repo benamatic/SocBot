@@ -1,0 +1,35 @@
+name: Windows checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launcher
+        shell: powershell
+        run: .\Build-SocBot.ps1
+      - name: Check PowerShell and command matching
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem -Path . -Filter '*.ps1' -File)
+          $files += @(Get-ChildItem -Path scripts,tests -Filter '*.ps1' -File -Recurse)
+          $files += Get-Item src/SocBot.psm1
+          foreach ($file in $files) {
+              $tokens = $null
+              $errors = $null
+              [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+              if ($errors.Count) { throw "Parse errors in $($file.FullName): $errors" }
+          }
+          Import-Module .\src\SocBot.psm1 -Force
+          $commands = Import-SocCommands (Get-Location).Path
+          if ((Resolve-SocCommand $commands 'Hey SocBot, check system status').Id -ne 'system-status') {
+              throw 'Command matching failed.'
+          }
+          if ($null -ne (Resolve-SocCommand $commands 'unregistered phrase')) {
+              throw 'Unexpected command match.'
+          }
