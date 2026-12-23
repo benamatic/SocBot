@@ -27,3 +27,9 @@ Saving during transcription or script execution takes effect when the listener r
 ## Boundaries
 
 The current application supports exact phrases and scripts without dynamic arguments. The speech model uses machine learning for transcription. Command selection and execution use the saved registry. The CPU runtime loads the model per command, so latency varies by machine.
+
+## AI fallback
+
+After transcription, an exact registered phrase is dispatched first. When no phrase matches and Ollama fallback is enabled, the listener sends the request to the configured Ollama /api/chat endpoint. The response is saved locally for the UI and optionally spoken using Windows Speech. AI output is never dispatched as a PowerShell script.
+
+The settings window discovers models through /api/tags and /api/show. It stores the URL, selected model, playback preference and encrypted bearer token under the current user's local application data. The listener reads these settings at request time. Remote prompts cross the network to the configured host.

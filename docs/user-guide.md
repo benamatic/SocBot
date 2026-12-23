@@ -32,3 +32,9 @@ Select an existing command in **Manage scripts** to edit its name or keywords. B
 The managed registry and scripts live in %LOCALAPPDATA%\SocBot\automation. Results are in %LOCALAPPDATA%\SocBot\logs\commands.jsonl. Scripts run as the signed-in user in a separate Windows PowerShell process with a 60-second timeout. The script directory is the working directory.
 
 Voice is not identity verification. Use scripts appropriate for the current user's permissions and review the [security notes](../SECURITY.md).
+
+## Ask Ollama
+
+Open **Ollama settings** from the sidebar or tray menu. Enter the server URL, select a discovered model, enable fallback and save. Use **Test connection** to refresh the list. If the server requires authentication, enter a bearer token over HTTPS for remote hosts.
+
+Say **Hey SocBot** followed by a question that does not match a saved keyword. Open **Last AI response** to read the result. Enable **Read AI responses aloud** in settings for Windows Speech playback. Responses cannot run scripts. Review the [configuration guide](configuration.md) before sending sensitive information to a remote server.

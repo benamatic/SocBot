@@ -5,6 +5,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Import-Module (Join-Path $root 'src/SocBot.psm1') -Force
+Import-Module (Join-Path $root 'src/AiClient.psm1') -Force
 New-Item -ItemType Directory -Force -Path $ControlDirectory | Out-Null
 $statusFile = Join-Path $ControlDirectory 'status.txt'
 $controlFile = Join-Path $ControlDirectory 'control.txt'
@@ -53,6 +54,8 @@ try {
     $nextReloadCheck = [DateTime]::UtcNow
     $runtime = Get-SocRuntime
     Add-Type -Path (Join-Path $root 'src/WindowsAudio.cs') -ReferencedAssemblies System.Speech
+    $aiEnabled = $false
+    try { $initialAi = Get-SocAiSettings; if ($initialAi) { $aiEnabled = [bool]$initialAi.enabled } } catch { Write-SocDiagnostic 'Could not read AI settings.' }
     $phrases = [string[]]@($commands.Keys)
     $muted = $false
     Set-SocStatus 'Starting'
@@ -72,6 +75,14 @@ try {
         if ([DateTime]::UtcNow -ge $nextReloadCheck) {
             $nextReloadCheck = [DateTime]::UtcNow.AddSeconds(1)
             try {
+                $latestAi = Get-SocAiSettings
+                $nextAiEnabled = $false
+                if ($latestAi) { $nextAiEnabled = [bool]$latestAi.enabled }
+                if ($nextAiEnabled -ne $aiEnabled) {
+                    $aiEnabled = $nextAiEnabled
+                    if ($listener) { $listener.Dispose(); $listener = $null }
+                    if ($audio) { $audio.Dispose(); $audio = $null }
+                }
                 $currentText = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8
                 if ($currentText -ne $manifestText) {
                     $updated = Import-SocCommands $store
@@ -79,7 +90,7 @@ try {
                     if ($listener) { $listener.Dispose(); $listener = $null }
                     if ($audio) { $audio.Dispose(); $audio = $null }
                     # Create the new grammar before committing the new command map.
-                    $listener = New-Object SocBot.WakeListener (,$updatedPhrases)
+                    $listener = [SocBot.WakeListener]::new($updatedPhrases, $aiEnabled)
                     $audio = New-Object SocBot.AudioRecorder
                     $commands = $updated
                     $phrases = $updatedPhrases
@@ -95,7 +106,7 @@ try {
         }
         if (-not $listener) {
             $audio = New-Object SocBot.AudioRecorder
-            $listener = New-Object SocBot.WakeListener (,$phrases)
+            $listener = [SocBot.WakeListener]::new($phrases, $aiEnabled)
             Set-SocStatus 'Listening'
         }
         if ($audio.Error) { throw $audio.Error }
@@ -118,7 +129,24 @@ try {
                     Set-SocStatus ("Running " + $command.Id)
                     $result = Invoke-SocCommand $command $root
                     Write-Output ($result | ConvertTo-Json -Compress)
-                } else { Write-SocDiagnostic "Unrecognized command." }
+                } else {
+                    $settings = Get-SocAiSettings
+                    $prompt = Get-SocAiPrompt $transcript
+                    if ($settings -and $settings.enabled -and $prompt) {
+                        Set-SocStatus 'Requesting AI response'
+                        $answer = Invoke-SocAi $prompt $settings
+                        $currentMode = 'listening'
+                        if (Test-Path -LiteralPath $controlFile) { $currentMode = (Get-Content -LiteralPath $controlFile -Raw).Trim() }
+                        if ($currentMode -ne 'listening') { continue }
+                        [IO.File]::WriteAllText((Join-Path $ControlDirectory 'ai-response.txt'), $answer)
+                        if ($settings.speak) {
+                            Add-Type -AssemblyName System.Speech
+                            $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+                            try { $voice.SetOutputToDefaultAudioDevice(); $voice.Speak($answer) }
+                            finally { $voice.Dispose() }
+                        }
+                    } else { Write-SocDiagnostic 'Unrecognized command; AI fallback unavailable.' }
+                }
             } catch { Write-SocDiagnostic ("Command error: " + $_.Exception.Message) }
             finally {
                 if (Test-Path -LiteralPath $wav) { Remove-Item -LiteralPath $wav -Force }

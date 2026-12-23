@@ -49,3 +49,14 @@ dist/                Build outputs, excluded from Git
 ~~~
 
 Windows execution policy remains in effect. Use your organization's approved approach for running or signing scripts.
+
+## Additional checks and assets
+
+Run the AI and model discovery checks separately in Windows PowerShell
+
+~~~powershell
+.\tests\Test-SocAi.ps1
+.\tests\Test-OllamaModels.ps1
+~~~
+
+These tests use a local mock HTTP server. To regenerate the multi-resolution Windows icon, run `.\build\Build-SocBotIcon.ps1`. The editable mark is in `src/SocBot.svg`.

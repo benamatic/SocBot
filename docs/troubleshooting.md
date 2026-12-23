@@ -23,3 +23,7 @@ The CPU runtime loads the model for each command. Hardware and system load affec
 ## Logs and temporary files
 
 Command results are in %LOCALAPPDATA%\SocBot\logs\commands.jsonl. Runtime diagnostics and temporary audio are in %LOCALAPPDATA%\SocBot\runtime. Audio is normally deleted after each attempt. A crash can leave a WAV file behind.
+
+## Ollama connection problems
+
+Verify the configured URL is reachable from the SocBot computer and that Ollama exposes its API. Use **Test connection** in Ollama settings. If no models appear, install a chat-capable model on the server. Check HTTPS and token configuration for authenticated remote endpoints. The saved model remains visible if the server is temporarily unavailable.

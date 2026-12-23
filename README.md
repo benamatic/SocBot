@@ -1,53 +1,67 @@
-# SocBot
+# SOCBOT
 
-SocBot is a Windows voice automation application for running PowerShell scripts from spoken keywords. It lives in the system tray and listens for **“Hey SocBot.”**
+SocBot is a Windows tray-based voice automation assistant. Say **Hey SocBot** followed by a saved phrase to run a registered PowerShell script. Unmatched requests can optionally go to an Ollama server for a spoken or on-screen response.
 
-## Download
+![SocBot dark overview](docs/screenshots/socbot-dark.png)
 
-[**Download the Windows installer (.exe)**](https://github.com/benamatic/SocBot/releases/latest/download/SocBot-Setup.exe)
+## Get started
 
-The installer includes the native speech runtime and Parakeet model. See [release publishing](docs/releases.md) for release details.
+1. Install the [latest published Windows installer](https://github.com/benamatic/SocBot/releases/latest/download/SocBot-Setup.exe). The source on main may include changes newer than the published release.
+2. Allow desktop microphone access and find the Command Mic icon in the Windows system tray.
+3. Say **Hey SocBot, check system status**.
+4. Open **Scripts** to import a PowerShell script and assign one or more keywords. Saved changes reload automatically.
 
-[Launcher executable](SocBot.exe?raw=1) · [Installation guide](docs/installation.md)
+Double-click the tray icon to open the overview. Use the tray menu to mute or resume listening, view the last AI response, or exit. Closing the overview leaves SocBot running in the tray.
 
-The launcher requires the application files and downloaded dependencies. Most users should install the full package.
+## Features
 
-## Quick start
+- Local wake detection with Windows speech recognition and command transcription with NVIDIA Parakeet on the CPU.
+- Exact, normalized keyword matching for registered PowerShell scripts.
+- Optional Ollama fallback for unmatched requests, with server model discovery and persistent settings.
+- Windows Speech reads AI responses aloud when enabled.
+- Dark desktop interface with the Command Mic icon and SD State-inspired blue and yellow accents.
 
-1. Install SocBot on 64-bit Windows and allow microphone access for desktop applications.
-2. Find the SocBot icon in the system tray.
-3. Say **“Hey SocBot, check system status.”**
-4. Right-click the icon and choose **Manage scripts** to import a PowerShell script and assign keywords. Saved changes reload automatically.
+## Ollama setup
 
-Closing the status window hides it in the tray. Use **Exit SocBot** from the tray menu to stop listening.
+Open **Ollama settings**, enter the server URL (for example, `http://localhost:11434`), and select a model from the discovered list. Use **Test connection** to refresh models. Enable AI fallback and save. An optional bearer token is protected for the current Windows user. Remote tokens require HTTPS.
+
+Registered scripts take priority. AI responses cannot execute scripts. Prompts are sent to the configured server, so check its data-handling policy before sending sensitive information. Settings persist in `%LOCALAPPDATA%\SocBot\config\ai.json`.
 
 ## How it works
 
 ~~~text
 Microphone → Windows wake recognition → Parakeet transcription
-           → keyword lookup → PowerShell script → result log
+           → registered keyword → PowerShell script → local log
+           → no match → optional Ollama response → display / Windows Speech
 ~~~
 
-Speech is processed locally. Windows speech recognition detects the wake phrase, and NVIDIA Parakeet transcribes the captured command. SocBot matches the normalized text to a saved keyword and runs the associated script. Script selection is deterministic. No Python runtime or cloud API is used.
+Speech recognition runs locally. Ollama requests go to the configured host, which may be remote. Voice input does not authenticate the speaker. Review scripts and permissions before enabling automation.
+
+## Build from source
+
+On 64-bit Windows with Windows PowerShell 5.1 and .NET Framework 4.8:
+
+~~~powershell
+.\Initialize-SocBot.ps1
+.\Build-SocBot.ps1
+.\SocBot.exe
+~~~
+
+Initialization downloads the pinned native speech runtime and model under `tools/`. The launcher alone requires the application files and dependencies. See the [development guide](docs/development.md) for tests and installer builds.
 
 ## Documentation
 
 | Guide | Contents |
 | --- | --- |
 | [Installation](docs/installation.md) | Requirements, setup and removal |
-| [User guide](docs/user-guide.md) | Tray controls, scripts and keywords |
-| [Configuration](docs/configuration.md) | Registry format and script behavior |
-| [Architecture](docs/architecture.md) | Components, audio flow and live reload |
-| [Development](docs/development.md) | Build, dependencies and tests |
-| [Troubleshooting](docs/troubleshooting.md) | Common errors and logs |
-| [Release publishing](docs/releases.md) | Prepare GitHub releases and downloads |
-| [Security notes](SECURITY.md) | Current permissions and limitations |
-| [Contributing](CONTRIBUTING.md) | How to propose changes |
-| [Changelog](CHANGELOG.md) | Version history |
-| [Third-party notices](THIRD-PARTY-NOTICES.md) | Runtime and model attribution |
+| [User guide](docs/user-guide.md) | Tray controls, scripts and AI responses |
+| [Configuration](docs/configuration.md) | Script registry and Ollama settings |
+| [Architecture](docs/architecture.md) | Audio flow, dispatch and persistence |
+| [Development](docs/development.md) | Build, tests and project layout |
+| [Troubleshooting](docs/troubleshooting.md) | Logs and common problems |
+| [Release publishing](docs/releases.md) | Installer and GitHub release process |
+| [Security](SECURITY.md) | Permissions and data handling |
 
-## Project status
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
-Version 0.2.0 includes the script manager and live reload. Command matching, script execution and listener reload have been checked during development. Live voice accuracy depends on the microphone and environment.
-
-SocBot is available under the [MIT License](LICENSE). Third-party components retain their respective licenses.
+Licensed under the [MIT License](LICENSE). Third-party components retain their respective licenses.

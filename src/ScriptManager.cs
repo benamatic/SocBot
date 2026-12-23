@@ -80,6 +80,9 @@ namespace SocBot.Launcher
             this.root = root;
             Title="SocBot - Manage scripts";
             Width=760; Height=460; MinWidth=620; MinHeight=380;
+            Background=Theme.Brush(Theme.Background); Foreground=Theme.Brush(Theme.Text);
+            Theme.StyleWindow(this);
+            FontFamily=new System.Windows.Media.FontFamily("Segoe UI"); FontSize=14;
             WindowStartupLocation=WindowStartupLocation.CenterScreen;
             var outer = new DockPanel { Margin=new Thickness(16) };
             var heading = new TextBlock { Text="Manage scripts", FontSize=24, Margin=new Thickness(0,0,0,12) };

@@ -13,7 +13,8 @@ namespace SocBot
         private int pending;
         private volatile bool armed = true;
         public string LastError { get; private set; }
-        public WakeListener(string[] phrases)
+        public WakeListener(string[] phrases) : this(phrases, false) {}
+        public WakeListener(string[] phrases, bool allowFreeform)
         {
             var recognizers = SpeechRecognitionEngine.InstalledRecognizers();
             RecognizerInfo selected = null;
@@ -26,6 +27,13 @@ namespace SocBot
             builder.Culture = selected.Culture;
             if (phrases.Length > 0) builder.Append(new Choices(phrases), 0, 1);
             engine.LoadGrammar(new Grammar(builder));
+            if (allowFreeform)
+            {
+                var free = new GrammarBuilder(choices);
+                free.Culture = selected.Culture;
+                free.AppendWildcard();
+                engine.LoadGrammar(new Grammar(free));
+            }
             engine.SetInputToDefaultAudioDevice();
             engine.SpeechRecognized += (s, e) => {
                 if (armed && e.Result.Confidence >= 0.55f)

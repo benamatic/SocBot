@@ -1,4 +1,4 @@
-﻿#define AppVersion "0.2.0"
+#define AppVersion "0.3.0"
 [Setup]
 AppId={{A72B22F9-5C80-49C4-9C2F-BF50180D7318}
 AppName=SocBot
@@ -25,6 +25,7 @@ Source: "SocBot.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Start-SocBot.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "src\WindowsAudio.cs"; DestDir: "{app}\src"; Flags: ignoreversion
 Source: "src\SocBot.psm1"; DestDir: "{app}\src"; Flags: ignoreversion
+Source: "src\AiClient.psm1"; DestDir: "{app}\src"; Flags: ignoreversion
 Source: "config\commands.json"; DestDir: "{app}\config"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "scripts\*.ps1"; DestDir: "{app}\scripts"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "tools\nemo\nemo-speech-0.3.1-windows-x86_64-cpu\bin\*"; DestDir: "{app}\tools\nemo\nemo-speech-0.3.1-windows-x86_64-cpu\bin"; Flags: ignoreversion recursesubdirs
@@ -33,6 +34,7 @@ Source: "tools\models\nvidia\parakeet-tdt-0.6b-v3\541d1f99c6b0c3cd0b11a95167540b
 Source: "THIRD-PARTY-NOTICES.md"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "docs\*.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "docs\screenshots\*.png"; DestDir: "{app}\docs\screenshots"; Flags: ignoreversion
 Source: "SECURITY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "CONTRIBUTING.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion

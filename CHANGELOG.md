@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Added optional Ollama fallback for unmatched spoken requests, with server model discovery and persistent per-user settings.
+- Added Windows Speech playback and a view for the last AI response.
+- Redesigned the desktop interface with a dark theme, SD State blue and yellow accents, and the Command Mic icon.
+- Added Ollama connection and model discovery checks.
+
 ## 0.2.0
 
 - Added a WPF script manager for importing PowerShell files and editing keywords.
