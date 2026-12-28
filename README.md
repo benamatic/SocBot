@@ -2,7 +2,7 @@
 
 SocBot is a Windows tray-based voice automation assistant. Say **Hey SocBot** followed by a saved phrase to run a registered PowerShell script. Unmatched requests can optionally go to an Ollama server for a spoken or on-screen response.
 
-![SocBot dark overview](docs/screenshots/socbot-dark.png)
+![SocBot dark overview](https://raw.githubusercontent.com/benamatic/SocBot/main/docs/screenshots/socbot-dark.png)
 
 ## Get started
 
